@@ -127,7 +127,7 @@ local professions = {
             { tier = 3, name = "Sewing Machine", icon = 3622223, perk = "Required for certain recipes", requiredSkill = 300 },
         },
         buff = "Rested experience",
-        buffDetail = "Up to 5% of a level",
+        buffDetail = "up to 5% of a level",
         buffTip = "rested xp"
     },
     Mining = {
