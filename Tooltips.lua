@@ -116,7 +116,7 @@ local function AddCampingDetails(tooltip, data)
             end
         end
         if entry.buffDetail and IsShiftKeyDown() then
-            tooltip:AddLine(entry.buffDetail, 0.65, 0.65, 0.65, true)
+            tooltip:AddLine(entry.buffDetail, 0.25, 1, 0.25, true)
         end
 
         -- The exclusivity information is displayed in red and white text immediately after the buff
