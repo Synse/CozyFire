@@ -16,12 +16,12 @@ local function IsValidExpiry(expires)
 end
 
 -- Serialize a pin to send via addon messages
-local function Serialize(pin)
+local function Serialize(pin, msgType)
     local expires = pin.expires
     if not IsValidExpiry(expires) then return nil end
 
-    return table.concat({
-        MSG_TYPE,
+    local fields = {
+        msgType,
         pin.instanceID or "",
         math.floor(pin.x or 0),
         math.floor(pin.y or 0),
@@ -29,9 +29,15 @@ local function Serialize(pin)
         pin.approximateTime and 1 or 0,
         expires,
         pin.mapID or "",
-        "",  -- TODO: remove in CF3, was pin.layer
-        "",  -- TODO: remove in CF3, was pin.placedBy
-    }, ":")
+    }
+
+    if msgType == "CF3" then
+        fields[9] = pin.tier
+        fields[10] = table.concat(pin.objects or {}, ",")
+        fields[11] = pin.violetFlames and 1 or 0
+    end
+
+    return table.concat(fields, ":")
 end
 
 -- Deserialize an incoming pin and validate it
@@ -79,7 +85,7 @@ end
 
 -- Broadcast a pin to guild and group channels
 function addon.BroadcastPin(pin)
-    local msg = Serialize(pin)
+    local msg = Serialize(pin, "CF2")
     if not msg then return end
 
     if IsInGuild() then
