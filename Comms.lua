@@ -15,7 +15,10 @@ local function IsValidExpiry(expires)
     return expires > now and expires <= now + addon.PIN_TTL + 10
 end
 
--- Serialize a pin to send via addon messages
+---Serializes a pin into an addon message payload
+---@param pin table # the campfire pin
+---@param msgType "CF2"|"CF3" # payload version
+---@return string?
 local function Serialize(pin, msgType)
     local expires = pin.expires
     if not IsValidExpiry(expires) then return nil end
