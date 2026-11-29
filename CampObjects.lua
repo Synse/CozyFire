@@ -126,7 +126,7 @@ local professions = {
             { tier = 2, name = "Tanning Rack", icon = 4559256, perk = "Required for certain reagents", requiredSkill = 125 },
             { tier = 3, name = "Sewing Machine", icon = 3622223, perk = "Required for certain recipes", requiredSkill = 300 },
         },
-        buff = "Rested experience",
+        buff = "Rested Experience",
         buffDetail = "up to 5% of a level",
         buffTip = "rested xp"
     },
