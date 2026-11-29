@@ -42,7 +42,9 @@ local function Serialize(pin, msgType)
     return table.concat(fields, ":")
 end
 
--- Deserialize an incoming pin and validate it
+---Deserializes and validates an incoming addon message payload
+---@param text string? # the addon message payload
+---@return table? # pin data for AddSharedPin, or nil if invalid
 local function Deserialize(text)
     local msgType, rawInstance, rawX, rawY, aLoc, aTime, rawExpires, rawMap, rawTier, rawObjects, rawViolet = strsplit(":", text or "")
     if msgType ~= "CF2" and msgType ~= "CF3" then return nil end
