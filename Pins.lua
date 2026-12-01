@@ -108,6 +108,28 @@ local function FindNearby(instanceID, x, y, layer, mapID)
     return fallbackId, active[fallbackId]
 end
 
+---Adds a camp object to a pin, replacing lower tiers of the same profession and trimming to the tier limit
+---@param pin table # the campfire pin
+---@param code string # camp object code
+---@return boolean # true if the pin had no object of this profession
+local function AddCampObject(pin, code)
+    local profession = addon.campObjectsByCode[code].profession
+    pin.objects = pin.objects or {}
+    local objects = pin.objects
+    for index, existing in ipairs(objects) do
+        if addon.campObjectsByCode[existing].profession == profession then
+            objects[index] = code
+            return false
+        end
+    end
+
+    objects[#objects + 1] = code
+    if #objects > CAMPFIRE_OBJECT_LIMITS[pin.tier] then
+        table.remove(objects, 1)
+    end
+    return true
+end
+
 ---Updates the nearest campfire pin with information from a camp object
 ---@param entry table # camp object from addon.campObjects
 ---@return table? # the nearest pin, if any
@@ -160,25 +182,8 @@ function pins:ObserveCampObject(entry)
 
         if isCampfire then return nearest end
 
-        -- Get the camp objects for this pin and add/update the list with this object
-        nearest.objects = nearest.objects or {}
-        local objects = nearest.objects
-        for index, code in ipairs(objects) do
-            if addon.campObjectsByCode[code].profession == entry.profession then
-                if code ~= entry.code then
-                    objects[index] = entry.code
-                end
-                return nearest
-            end
-        end
-
-        -- Add the new camp object
-        objects[#objects + 1] = entry.code
-        addon.PrintDebug("Found %s (%s)", entry.name, entry.code)
-
-        -- Truncate the list of objects if it is longer than the limit for this campfire
-        if #objects > CAMPFIRE_OBJECT_LIMITS[nearest.tier] then
-            table.remove(objects, 1)
+        if AddCampObject(nearest, entry.code) then
+            addon.PrintDebug("Found %s (%s)", entry.name, entry.code)
         end
     end
 
@@ -403,6 +408,13 @@ local function AddPin(data, source)
                 end
             end
 
+            -- Upgrade the tier before merging objects so they're trimmed to the new limit
+            if data.tier and data.tier > existing.tier then
+                existing.tier = data.tier
+            end
+            for _, code in ipairs(data.objects or {}) do
+                AddCampObject(existing, code)
+            end
         end
 
         -- Upgrade the existing pin's unknown layer to a known layer
