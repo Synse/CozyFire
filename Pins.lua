@@ -11,6 +11,7 @@ local CAMPFIRE_OBJECT_LIMITS = { 3, 5, 10 }
 local PIN_TEXTURE = "Interface\\AddOns\\CozyFire\\Media\\CozyFire.tga"
 local PIN_TEXTURE_VIOLET_FLAMES = "Interface\\AddOns\\CozyFire\\Media\\VioletFlames.tga"
 local SWEEP_INTERVAL = 5   -- seconds; how often to cleanup expired pins
+local BROADCAST_DELAY = 10  -- seconds; batches pin changes into one broadcast to avoid chat throttling
 local OTHER_LAYER_DESATURATION = 0.75  -- color removed from pins on a different layer
 
 local pins = {}
@@ -111,7 +112,7 @@ end
 ---Adds a camp object to a pin, replacing lower tiers of the same profession and trimming to the tier limit
 ---@param pin table # the campfire pin
 ---@param code string # camp object code
----@return boolean # true if the pin had no object of this profession
+---@return boolean # true if the pin's objects changed
 local function AddCampObject(pin, code)
     local profession = addon.campObjectsByCode[code].profession
     pin.objects = pin.objects or {}
@@ -119,7 +120,7 @@ local function AddCampObject(pin, code)
     for index, existing in ipairs(objects) do
         if addon.campObjectsByCode[existing].profession == profession then
             objects[index] = code
-            return false
+            return existing ~= code
         end
     end
 
@@ -128,6 +129,20 @@ local function AddCampObject(pin, code)
         table.remove(objects, 1)
     end
     return true
+end
+
+---Broadcasts a pin after BROADCAST_DELAY, batching any changes made in the meantime
+---@param pin table # the campfire pin
+local function QueueBroadcast(pin)
+    if pin.broadcastQueued then return end
+    pin.broadcastQueued = true
+    C_Timer.After(BROADCAST_DELAY, function()
+        pin.broadcastQueued = nil
+        -- Skip pins removed in the meantime
+        if pin.worldIcon.pin == pin then
+            addon.BroadcastPin(pin, true)
+        end
+    end)
 end
 
 ---Updates the nearest campfire pin with information from a camp object
@@ -160,16 +175,19 @@ function pins:ObserveCampObject(entry)
     -- Only pins within 20 yards are updated
     if nearest and nearestDistance <= 20 then
         local isCampfire = entry.profession == "Cooking" and entry.tier
+        local changed = false
 
         -- Update the campfire tier
         if isCampfire and entry.tier > nearest.tier then
             nearest.tier = entry.tier
+            changed = true
             addon.PrintDebug("Set campfire tier=%s", entry.tier)
         end
 
         if not nearest.violetFlames and addon.PlayerHasVioletFlames() then
             nearest.violetFlames = true
             ApplyPinAppearance(nearest)
+            changed = true
             addon.PrintDebug("Set campfire violetFlames=true")
         end
 
@@ -180,10 +198,13 @@ function pins:ObserveCampObject(entry)
             addon.PrintDebug("Set campfire layer=%s", layer)
         end
 
-        if isCampfire then return nearest end
-
-        if AddCampObject(nearest, entry.code) then
+        if not isCampfire and AddCampObject(nearest, entry.code) then
+            changed = true
             addon.PrintDebug("Found %s (%s)", entry.name, entry.code)
+        end
+
+        if changed then
+            QueueBroadcast(nearest)
         end
     end
 

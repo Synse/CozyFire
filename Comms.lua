@@ -108,19 +108,23 @@ local function GroupChannel()
     end
 end
 
--- Broadcast a pin to guild and group channels
-function addon.BroadcastPin(pin)
+---Broadcasts a pin to guild and group channels
+---@param pin table # the campfire pin
+---@param isUpdate boolean?
+function addon.BroadcastPin(pin, isUpdate)
     local cf3 = Serialize(pin, "CF3")
     if not cf3 then return end
-    local cf2 = Serialize(pin, "CF2")
+    local cf2 = not isUpdate and Serialize(pin, "CF2")
 
     -- CF2 is still sent for older clients; CF3 goes first so newer clients ignore the CF2 copy as already known
     local function Send(channel)
         C_ChatInfo.SendAddonMessage(PREFIX, cf3, channel)
-        C_ChatInfo.SendAddonMessage(PREFIX, cf2, channel)
         addon.PrintDebug("Pin sent to %s", channel)
         addon.PrintDebug("  %s", cf3)
-        addon.PrintDebug("  %s", cf2)
+        if cf2 then
+            C_ChatInfo.SendAddonMessage(PREFIX, cf2, channel)
+            addon.PrintDebug("  %s", cf2)
+        end
     end
 
     if IsInGuild() then
