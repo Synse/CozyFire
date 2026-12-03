@@ -200,7 +200,7 @@ function pins:ObserveCampObject(entry)
 
         if not isCampfire and AddCampObject(nearest, entry.code) then
             changed = true
-            addon.PrintDebug("Found %s (%s)", entry.name, entry.code)
+            addon.PrintDebug("Found |cff6eb2ea%s|r (%s)", entry.name, entry.code)
         end
 
         if changed then

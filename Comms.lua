@@ -119,7 +119,7 @@ function addon.BroadcastPin(pin, isUpdate)
     -- CF2 is still sent for older clients; CF3 goes first so newer clients ignore the CF2 copy as already known
     local function Send(channel)
         C_ChatInfo.SendAddonMessage(PREFIX, cf3, channel)
-        addon.PrintDebug("Pin sent to %s", channel)
+        addon.PrintDebug("Pin sent to |cff6eb2ea%s|r", channel)
         addon.PrintDebug("  %s", cf3)
         if cf2 then
             C_ChatInfo.SendAddonMessage(PREFIX, cf2, channel)
