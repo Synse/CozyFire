@@ -25,8 +25,10 @@ local function MarkCampfire(auto)
         message = "No nearby campfire found."
     else
         local action, pin = addon.pins:AddLocalPin(not auto, true, nil)
-        if action == "created" or action == "replaced" then
-            addon.Print("Campfire marked.")
+        if pin then
+            if action == "created" then
+                addon.Print("Campfire marked.")
+            end
             addon.BroadcastPin(pin)
             return
         end
