@@ -80,8 +80,8 @@ local function CampfireCast(tier, violetDust)
         return
     end
 
-    local action, pin = addon.pins:AddLocalPin(false, violetDust, nil, tier, violetDust)
-    if action == "created" or action == "replaced" then
+    local _, pin = addon.pins:AddLocalPin(false, violetDust, nil, tier, violetDust)
+    if pin then
         addon.Print("Campfire marked.")
         addon.BroadcastPin(pin)
     end
