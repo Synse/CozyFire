@@ -74,7 +74,9 @@ auraFrame:SetScript("OnEvent", function(_, _, _, updateInfo)
     end
 end)
 
--- Mark the campfire when the player uses a campfire kit, or Pouch of Violet Dust
+---Marks and shares a campfire when the player places a campfire or uses the Pouch of Violet Dust toy
+---@param tier number? # campfire tier, if known
+---@param violetDust boolean # true if the cast was the Pouch of Violet Dust
 local function CampfireCast(tier, violetDust)
     if InCombatLockdown() then
         return
