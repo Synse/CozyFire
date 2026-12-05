@@ -109,23 +109,28 @@ local function FindNearby(instanceID, x, y, layer, mapID)
     return fallbackId, active[fallbackId]
 end
 
----Adds a camp object to a pin, replacing lower tiers of the same profession and trimming to the tier limit
+---Adds a camp object to a pin and trims to the tier limit
 ---@param pin table # the campfire pin
----@param code string # camp object code
+---@param code any # camp object code; unknown codes and campfires are ignored
 ---@return boolean # true if the pin's objects changed
 local function AddCampObject(pin, code)
-    local profession = addon.campObjectsByCode[code].profession
+    local object = addon.campObjectsByCode[code]
+    if not object or (object.profession == "Cooking" and object.tier) then return false end
+
     pin.objects = pin.objects or {}
     local objects = pin.objects
-    for index, existing in ipairs(objects) do
-        if addon.campObjectsByCode[existing].profession == profession then
-            objects[index] = code
-            return existing ~= code
+    for index = #objects, 1, -1 do
+        local existing = addon.campObjectsByCode[objects[index]]
+        if existing == object then return false end
+
+        -- Tier 2 and 3 objects of a profession can coexist, but either replaces the tier 1 object
+        if existing.profession == object.profession and ((existing.tier or 1) == 1 or (object.tier or 1) == 1) then
+            table.remove(objects, index)
         end
     end
 
     objects[#objects + 1] = code
-    if #objects > CAMPFIRE_OBJECT_LIMITS[pin.tier] then
+    while #objects > CAMPFIRE_OBJECT_LIMITS[pin.tier] do
         table.remove(objects, 1)
     end
     return true
@@ -198,7 +203,7 @@ function pins:ObserveCampObject(entry)
             addon.PrintDebug("Set campfire layer=%s", layer)
         end
 
-        if not isCampfire and AddCampObject(nearest, entry.code) then
+        if AddCampObject(nearest, entry.code) then
             changed = true
             addon.PrintDebug("Found |cff6eb2ea%s|r (%s)", entry.name, entry.code)
         end
@@ -315,17 +320,10 @@ local function CreatePin(pin)
     pin.violetFlames = pin.violetFlames == true or nil
 
     -- Objects are the camp fixtures that provide buffs
-    pin.objects = type(pin.objects) == "table" and pin.objects or nil
-    if pin.objects then
-        for index = #pin.objects, 1, -1 do
-            local object = addon.campObjectsByCode[pin.objects[index]]
-            if not object or (object.profession == "Cooking" and object.tier) then
-                table.remove(pin.objects, index)
-            end
-        end
-        while #pin.objects > CAMPFIRE_OBJECT_LIMITS[pin.tier] do
-            table.remove(pin.objects, 1)
-        end
+    local objects = type(pin.objects) == "table" and pin.objects or {}
+    pin.objects = nil
+    for _, code in ipairs(objects) do
+        AddCampObject(pin, code)
     end
 
     pin.worldIcon = CreateIcon(addon.PIN_SIZE_WORLDMAP)

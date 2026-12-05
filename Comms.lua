@@ -84,17 +84,8 @@ local function Deserialize(text)
         local tier = tonumber(rawTier)
         data.tier = (tier == 2 or tier == 3) and tier or 1
 
-        -- Keep known non-campfire objects, one per profession; CreatePin trims to the tier limit
-        local objects, seen = {}, {}
-        for code in (rawObjects or ""):gmatch("[^,]+") do
-            local object = addon.campObjectsByCode[code]
-            local isCampfire = object and object.profession == "Cooking" and object.tier
-            if object and not isCampfire and not seen[object.profession] then
-                seen[object.profession] = true
-                objects[#objects + 1] = code
-            end
-        end
-        data.objects = #objects > 0 and objects or nil
+        -- Object codes are validated as they're added to the pin
+        data.objects = { strsplit(",", rawObjects or "") }
 
         data.violetFlames = rawViolet == "1"
     end
