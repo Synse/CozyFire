@@ -47,6 +47,9 @@ local function GetBuffLines(buff, expand)
     return lines
 end
 
+---Adds details (perk, buffs, profession, etc.) to camp object/unit tooltips
+---@param tooltip GameTooltip # the tooltip being shown
+---@param data table? # tooltip data from TooltipDataProcessor
 local function AddCampingDetails(tooltip, data)
     if tooltip == GameTooltip then
         tooltipHasShiftDetails = false
