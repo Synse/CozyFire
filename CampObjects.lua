@@ -46,6 +46,11 @@ local professions = {
             { code = "CO", name = "Iron Oven", icon = 629055, perk = "Required for advanced cooking recipes", requiredSkill = 300 },
         },
     },
+    Cosmetic = {
+        objects = {
+            { code = "SB", name = "Scarlet Banner", icon = 134503, perk = "Purely cosmetic" },
+        },
+    },
     Enchanting = {
         code = "E",
         objects = {
