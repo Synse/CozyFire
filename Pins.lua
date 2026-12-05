@@ -468,7 +468,14 @@ local function AddPin(data, source)
     end
 end
 
--- Add a pin at the player's position for a locally marked campfire
+---Adds a pin at the player's position for a locally marked campfire
+---@param approximateLocation boolean # true for manual marks
+---@param approximateTime boolean # false only when the player placed the campfire
+---@param layer number? # zoneUID of the campfire's layer, if known
+---@param tier number? # campfire tier, if known
+---@param violetFlames boolean? # true when known to have Violet Flames; otherwise read from the player's aura
+---@return "created"|"replaced"|"exists"|nil action # nil if the player's position is unknown
+---@return table? pin # the new pin when created or replaced
 function pins:AddLocalPin(approximateLocation, approximateTime, layer, tier, violetFlames)
     local x, y, instanceID = HBD:GetPlayerWorldPosition()
     return AddPin({
