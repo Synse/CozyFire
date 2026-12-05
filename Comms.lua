@@ -5,7 +5,9 @@ local PREFIX = "CozyFire"
 
 C_ChatInfo.RegisterAddonMessagePrefix(PREFIX)
 
--- Validate that the expires timestamp is within the max pin ttl
+---Checks that a campfire expiry timestamp is valid
+---@param expires any # pin expiration timestamp
+---@return boolean
 local function IsValidExpiry(expires)
     if type(expires) ~= "number" then return false end
     if expires ~= math.floor(expires) then return false end
