@@ -151,6 +151,9 @@ local function PlayerName()
     return firstName
 end
 
+---Checks whether an addon message was sent by the player
+---@param sender string? # sender name from CHAT_MSG_ADDON
+---@return boolean?
 local function IsSelf(sender)
     return sender and Ambiguate(sender, "none") == PlayerName()
 end
