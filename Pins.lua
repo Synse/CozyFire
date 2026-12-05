@@ -124,7 +124,7 @@ local function AddCampObject(pin, code)
         if existing == object then return false end
 
         -- Tier 2 and 3 objects of a profession can coexist, but either replaces the tier 1 object
-        if existing.profession == object.profession and ((existing.tier or 1) == 1 or (object.tier or 1) == 1) then
+        if existing.profession == object.profession and (existing.tier == 1 or object.tier == 1) then
             table.remove(objects, index)
         end
     end
