@@ -102,6 +102,8 @@ local function Deserialize(text)
     return data
 end
 
+---Returns the preferred addon message channel for the player's current group
+---@return "RAID"|"PARTY"|nil # nil when not in a group
 local function GroupChannel()
     if IsInRaid() then
         return "RAID"
