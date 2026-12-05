@@ -141,6 +141,8 @@ function addon.BroadcastPin(pin, isUpdate)
     end
 end
 
+---Returns the player's full name, including the last name when set
+---@return string
 local function PlayerName()
     local firstName, lastName = UnitName("player")
     if lastName and lastName ~= "" then
