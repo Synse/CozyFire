@@ -6,7 +6,7 @@ local HBD = LibStub("HereBeDragons-2.0")
 local HBDPins = LibStub("HereBeDragons-Pins-2.0")
 
 local DEDUP_RANGE = 100    -- yards; only one campfire per 100 yds
-local CAMPFIRE_HOVER_RANGE = 200  -- yards; how far away a hovered campfire tooltip will show buffs
+local CAMP_RANGE = 20  -- yards; how far away a camp object can update a pin, and how far away campfires show buffs
 local CAMPFIRE_OBJECT_LIMITS = { 3, 5, 10 }
 local PIN_TEXTURE = "Interface\\AddOns\\CozyFire\\Media\\CozyFire.tga"
 local PIN_TEXTURE_VIOLET_FLAMES = "Interface\\AddOns\\CozyFire\\Media\\VioletFlames.tga"
@@ -152,7 +152,7 @@ end
 
 ---Updates the nearest campfire pin with information from a camp object
 ---@param entry table # camp object from addon.campObjects
----@return table? # the nearest pin, if any
+---@return table? # the nearest pin within CAMP_RANGE, if any
 function pins:ObserveCampObject(entry)
     if InCombatLockdown() or not entry.code then return end
 
@@ -171,14 +171,13 @@ function pins:ObserveCampObject(entry)
         if pin.instanceID == instanceID and pin.expires > now
             and (not sameMap or pin.layer == nil or layer == nil or pin.layer == layer) then
             local distance = HBD:GetWorldDistance(instanceID, x, y, pin.x, pin.y)
-            if distance and distance <= CAMPFIRE_HOVER_RANGE and (not nearest or distance < nearestDistance) then
+            if distance and distance <= CAMP_RANGE and (not nearest or distance < nearestDistance) then
                 nearest, nearestDistance = pin, distance
             end
         end
     end
 
-    -- Only pins within 20 yards are updated
-    if nearest and nearestDistance <= 20 then
+    if nearest then
         local isCampfire = entry.profession == "Cooking" and entry.tier
         local changed = false
 
