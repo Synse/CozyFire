@@ -30,7 +30,6 @@ Libs\HereBeDragons\HereBeDragons-Pins-2.0.lua
 CozyFire.lua
 CampObjects.lua
 Tooltips.lua
-Layer.lua
 Pins.lua
 Comms.lua
 Marking.lua
