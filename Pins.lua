@@ -12,7 +12,6 @@ local PIN_TEXTURE = "Interface\\AddOns\\CozyFire\\Media\\CozyFire.tga"
 local PIN_TEXTURE_VIOLET_FLAMES = "Interface\\AddOns\\CozyFire\\Media\\VioletFlames.tga"
 local SWEEP_INTERVAL = 5   -- seconds; how often to cleanup expired pins
 local BROADCAST_DELAY = 10  -- seconds; batches pin changes into one broadcast to avoid chat throttling
-local OTHER_LAYER_DESATURATION = 0.75  -- color removed from pins on a different layer
 
 local pins = {}
 addon.pins = pins
@@ -20,42 +19,14 @@ addon.pins = pins
 local active = {}
 local nextId = 1
 
----Checks whether a pin is on a different layer
----@param pin table
----@return boolean # false when either layer is unknown
-local function IsOtherLayer(pin)
-    local current = addon.GetLayer()
-    return pin.layer ~= nil and current ~= nil and pin.layer ~= current
-        and pin.mapID == C_Map.GetBestMapForUnit("player")
-end
-
--- Determine if a pin for another layer is covered by a pin on this layer
-local function CoveredByCurrentLayer(pin)
-    local current = addon.GetLayer()
-    if not current then return false end
-    for _, other in pairs(active) do
-        if other ~= pin and other.layer == current and other.instanceID == pin.instanceID
-            and other.mapID == pin.mapID then
-            local dist = HBD:GetWorldDistance(pin.instanceID, pin.x, pin.y, other.x, other.y)
-            if dist and dist <= DEDUP_RANGE then
-                return true
-            end
-        end
-    end
-    return false
-end
-
 local function ApplyPinAppearance(pin)
     local texture = pin.violetFlames and PIN_TEXTURE_VIOLET_FLAMES or PIN_TEXTURE
     pin.worldIcon.texture:SetTexture(texture)
     pin.miniIcon.texture:SetTexture(texture)
 
-    local other = IsOtherLayer(pin)
-    local hidden = other and CoveredByCurrentLayer(pin)
-    local worldHidden = hidden or CozyFireDB.hideWorldMapPins
-    local miniHidden = hidden or CozyFireDB.hideMinimapPins
+    local worldHidden = CozyFireDB.hideWorldMapPins
+    local miniHidden = CozyFireDB.hideMinimapPins
 
-    -- Pins on other layers are hidden if they are covered by a pin on the current layer
     -- HBD shows icons when the maps update them, so hide with alpha instead
     pin.worldIcon:SetAlpha(worldHidden and 0 or 1)
     pin.miniIcon:SetAlpha(miniHidden and 0 or 1)
@@ -65,11 +36,6 @@ local function ApplyPinAppearance(pin)
     pin.worldIcon:SetSize(worldSize, worldSize)
     local miniSize = CozyFireDB.minimapPinSize or addon.PIN_SIZE_MINIMAP
     pin.miniIcon:SetSize(miniSize, miniSize)
-
-    -- Pins on other layers are desaturated
-    local amount = other and OTHER_LAYER_DESATURATION or 0
-    pin.worldIcon.texture:SetDesaturation(amount)
-    pin.miniIcon.texture:SetDesaturation(amount)
 end
 
 local function CreateIcon(size)
@@ -343,7 +309,7 @@ local function CreatePin(pin)
     pins:ApplyAppearance()
 end
 
----Reapplies texture, layer visibility, and world map settings to every pin
+---Reapplies texture, visibility, and size settings to every pin
 function pins:ApplyAppearance()
     for _, pin in pairs(active) do
         ApplyPinAppearance(pin)
@@ -510,9 +476,6 @@ function pins:RemovePin(id)
     HBDPins:RemoveMinimapIcon(addonName, pin.miniIcon)
     pin.worldIcon.pin = nil
     active[id] = nil
-
-    -- A covered other-layer fire may now be shown
-    pins:ApplyAppearance()
 end
 
 C_Timer.NewTicker(SWEEP_INTERVAL, function()
