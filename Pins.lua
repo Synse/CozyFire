@@ -469,13 +469,13 @@ function pins:Restore()
     if not saved then return end
 
     local now = GetServerTime()
-    for _, pin in ipairs(saved) do
+    for i, pin in ipairs(saved) do
         if pin.expires > now then
             CreatePin(pin)
 
             --@debug@
             local mapInfo = C_Map.GetMapInfo(pin.mapID or 0)
-            addon.PrintDebug("Restored pin in |cff6eb2ea%s|r", mapInfo and mapInfo.name)
+            addon.PrintDebug("Restored pin #%s in |cff6eb2ea%s|r", i, mapInfo and mapInfo.name)
             --@end-debug@
         end
     end
