@@ -464,18 +464,14 @@ function pins:Save()
 end
 
 ---Restores pins from saved variables
----@param isInitialLogin boolean # zoneUIDs are per-session
-function pins:Restore(isInitialLogin)
+function pins:Restore()
     local saved = CozyFireDB and CozyFireDB.pins
     if not saved then return end
 
-    addon.PrintDebug("Considering %s pins for restoration, isInitialLogin: %s", #saved, tostring(isInitialLogin))
+    addon.PrintDebug("Considering %s pins for restoration", #saved)
     local now = GetServerTime()
     for _, pin in ipairs(saved) do
         if pin.expires > now then
-            if isInitialLogin then
-                pin.layer = nil
-            end
             CreatePin(pin)
 
             --@debug@
@@ -489,12 +485,11 @@ end
 -- Save pins to saved variables on logout and restore them on login
 -- This also covers reloading the UI
 local eventFrame = CreateFrame("Frame")
-eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+eventFrame:RegisterEvent("PLAYER_LOGIN")
 eventFrame:RegisterEvent("PLAYER_LOGOUT")
-eventFrame:SetScript("OnEvent", function(self, event, isInitialLogin)
-    if event == "PLAYER_ENTERING_WORLD" then
-        self:UnregisterEvent("PLAYER_ENTERING_WORLD")
-        pins:Restore(isInitialLogin)
+eventFrame:SetScript("OnEvent", function(_, event)
+    if event == "PLAYER_LOGIN" then
+        pins:Restore()
     else
         pins:Save()
     end
