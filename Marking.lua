@@ -24,7 +24,7 @@ local function MarkCampfire(auto)
     elseif not addon.PlayerNearCampfire() then
         message = "No nearby campfire found."
     else
-        local action, pin = addon.pins:AddLocalPin(not auto, true, nil)
+        local action, pin = addon.pins:AddLocalPin(not auto, true)
         if pin then
             if action == "created" then
                 addon.Print("Campfire marked.")
@@ -82,7 +82,7 @@ local function CampfireCast(tier, violetDust)
         return
     end
 
-    local _, pin = addon.pins:AddLocalPin(false, violetDust, nil, tier, violetDust)
+    local _, pin = addon.pins:AddLocalPin(false, violetDust, tier, violetDust)
     if pin then
         addon.Print("Campfire marked.")
         addon.BroadcastPin(pin)

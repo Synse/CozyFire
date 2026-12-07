@@ -47,32 +47,16 @@ local function CreateIcon(size)
     return icon
 end
 
--- Return a nearby pin, preferring an exact layer match over an unknown one
-local function FindNearby(instanceID, x, y, layer, mapID)
-    local fallbackId
-
+-- Return a pin within DEDUP_RANGE of a location, if any
+local function FindNearby(instanceID, x, y)
     for id, pin in pairs(active) do
         if pin.instanceID == instanceID then
             local dist = HBD:GetWorldDistance(instanceID, x, y, pin.x, pin.y)
-
             if dist and dist <= DEDUP_RANGE then
-                -- zoneUIDs differ per map, so a mismatch across maps doesn't mean another layer
-                local sameMap = pin.mapID == mapID
-
-                -- exact layer match
-                if sameMap and pin.layer == layer then
-                    return id, pin
-                end
-
-                -- fallback to unknown layer
-                if not sameMap or pin.layer == nil or layer == nil then
-                    fallbackId = fallbackId or id
-                end
+                return id, pin
             end
         end
     end
-
-    return fallbackId, active[fallbackId]
 end
 
 ---Adds a camp object to a pin and trims to the tier limit
@@ -123,19 +107,14 @@ function pins:ObserveCampObject(entry)
     if InCombatLockdown() or not entry.code then return end
 
     local x, y, instanceID = HBD:GetPlayerWorldPosition()
-    local mapID = C_Map.GetBestMapForUnit("player")
-    if not x or not y or not mapID then return end
+    if not x or not y then return end
 
-    local layer = addon.GetLayer()
     local now = GetServerTime()
     local nearest, nearestDistance
 
-    -- Find the nearest campfire pin that isn't known to be on another layer
+    -- Find the nearest campfire pin
     for _, pin in pairs(active) do
-        -- zoneUIDs differ per map, so a mismatch across maps doesn't mean another layer
-        local sameMap = pin.mapID == mapID
-        if pin.instanceID == instanceID and pin.expires > now
-            and (not sameMap or pin.layer == nil or layer == nil or pin.layer == layer) then
+        if pin.instanceID == instanceID and pin.expires > now then
             local distance = HBD:GetWorldDistance(instanceID, x, y, pin.x, pin.y)
             if distance and distance <= CAMP_RANGE and (not nearest or distance < nearestDistance) then
                 nearest, nearestDistance = pin, distance
@@ -159,13 +138,6 @@ function pins:ObserveCampObject(entry)
             ApplyPinAppearance(nearest)
             changed = true
             addon.PrintDebug("Set campfire violetFlames=true")
-        end
-
-        -- Update the campfire layer
-        if nearest.layer == nil and layer ~= nil and nearest.mapID == mapID then
-            nearest.layer = layer
-            self:ApplyAppearance()
-            addon.PrintDebug("Set campfire layer=%s", layer)
         end
 
         if AddCampObject(nearest, entry.code) then
@@ -318,13 +290,13 @@ end
 
 -- Add a campfire pin at world coordinates. `approximateLocation` is true for manual marks and false when the
 -- player gains the "Welcoming Campfire" buff. `approximateTime` is false when the player places the campfire,
--- and true otherwise. `layer` is the zoneUID of the layer the fire was seen on, if known.
+-- and true otherwise.
 -- Returns action ("created"/"replaced"/"exists") for local pins, plus the pin when created or replaced
 local function AddPin(data, source)
     if not data.instanceID or not data.x or not data.y then return end
 
     local isLocal = source == "local"
-    local existingId, existing = FindNearby(data.instanceID, data.x, data.y, data.layer, data.mapID)
+    local existingId, existing = FindNearby(data.instanceID, data.x, data.y)
 
     -- Remove the existing pin if expired
     if existing and existing.expires <= GetServerTime() then
@@ -332,14 +304,9 @@ local function AddPin(data, source)
         existing = nil
     end
 
-    -- zoneUIDs differ per map, so only carry layers between pins on the same map
-    local existingLayer = existing and existing.mapID == data.mapID and existing.layer or nil
-
     local replaceExisting = false
     if existing then
         if isLocal then
-            data.layer = data.layer or existingLayer
-
             -- Placing a campfire replaces any nearby pins
             local isPlacement = not data.approximateLocation and not data.approximateTime
             local improvesLocation = not data.approximateLocation and existing.approximateLocation
@@ -359,7 +326,6 @@ local function AddPin(data, source)
 
             -- Remove the current pin if this report is a new fire
             if data.expires > existing.expires then
-                data.layer = data.layer or existingLayer
                 replaceExisting = true
             end
         end
@@ -367,7 +333,6 @@ local function AddPin(data, source)
 
     if existing and not replaceExisting then
         local upgradeLocation = not isLocal and existing.approximateLocation and not data.approximateLocation
-        local upgradeLayer = existing.mapID == data.mapID and existing.layer == nil and data.layer ~= nil
 
         if data.violetFlames == true and not existing.violetFlames then
             existing.violetFlames = true
@@ -401,16 +366,6 @@ local function AddPin(data, source)
             end
         end
 
-        -- Upgrade the existing pin's unknown layer to a known layer
-        if upgradeLayer then
-            existing.layer = data.layer
-            addon.PrintDebug("Upgraded pin to known layer: %s", data.layer)
-        end
-
-        if upgradeLocation or upgradeLayer then
-            pins:ApplyAppearance()
-        end
-
         if isLocal then
             return "exists"
         end
@@ -434,12 +389,11 @@ end
 ---Adds a pin at the player's position for a locally marked campfire
 ---@param approximateLocation boolean # true for manual marks
 ---@param approximateTime boolean # false only when the player placed the campfire
----@param layer number? # zoneUID of the campfire's layer, if known
 ---@param tier number? # campfire tier, if known
 ---@param violetFlames boolean? # true when known to have Violet Flames; otherwise read from the player's aura
 ---@return "created"|"replaced"|"exists"|nil action # nil if the player's position is unknown
 ---@return table? pin # the new pin when created or replaced
-function pins:AddLocalPin(approximateLocation, approximateTime, layer, tier, violetFlames)
+function pins:AddLocalPin(approximateLocation, approximateTime, tier, violetFlames)
     local x, y, instanceID = HBD:GetPlayerWorldPosition()
     return AddPin({
         instanceID = instanceID,
@@ -449,7 +403,6 @@ function pins:AddLocalPin(approximateLocation, approximateTime, layer, tier, vio
         expires = GetServerTime() + addon.PIN_TTL,
         approximateLocation = approximateLocation,
         approximateTime = approximateTime,
-        layer = layer,
         tier = tier,
         violetFlames = violetFlames or addon.PlayerHasVioletFlames(),
     }, "local")
@@ -521,7 +474,6 @@ function pins:Save()
             approximateLocation = pin.approximateLocation,
             approximateTime = pin.approximateTime,
             expires = pin.expires,
-            layer = pin.layer,
             mapID = pin.mapID,
             shared = pin.shared,
             tier = pin.tier,
