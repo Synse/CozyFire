@@ -431,32 +431,11 @@ function pins:RemovePin(id)
     active[id] = nil
 end
 
+-- Remove expired pins
 C_Timer.NewTicker(SWEEP_INTERVAL, function()
     local now = GetServerTime()
-
-    -- When not in combat, and not on a flight path, check for nearby campfire pins to cleanup
-    local px, py, pInstance, nearCampfire
-    if not InCombatLockdown() and not UnitOnTaxi("player") then
-        px, py, pInstance = HBD:GetPlayerWorldPosition()
-        nearCampfire = addon.PlayerNearCampfire()
-    end
-    local currentLayer = addon.GetLayer()
-
     for id, pin in pairs(active) do
-        local expired = now >= pin.expires
-
-        -- Only campfires on our current layer that we are in close proximity to are considered for removal
-        if not expired and nearCampfire == false and pin.instanceID == pInstance
-            and currentLayer and pin.layer == currentLayer then
-            local dist = HBD:GetWorldDistance(pInstance, px, py, pin.x, pin.y)
-            if dist and dist <= 20 then
-                addon.Print("Nearby campfire not found, removed from map.")
-                expired = true
-            end
-        end
-
-        -- Remove expired pins
-        if expired then
+        if now >= pin.expires then
             pins:RemovePin(id)
         end
     end
