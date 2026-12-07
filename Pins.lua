@@ -468,7 +468,6 @@ function pins:Restore()
     local saved = CozyFireDB and CozyFireDB.pins
     if not saved then return end
 
-    addon.PrintDebug("Considering %s pins for restoration", #saved)
     local now = GetServerTime()
     for _, pin in ipairs(saved) do
         if pin.expires > now then
