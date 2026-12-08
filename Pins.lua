@@ -95,7 +95,7 @@ local function QueueBroadcast(pin)
         pin.broadcastQueued = nil
         -- Skip pins removed in the meantime
         if pin.worldIcon.pin == pin then
-            addon.BroadcastPin(pin, true)
+            addon.BroadcastPin(pin)
         end
     end)
 end

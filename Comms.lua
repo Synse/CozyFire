@@ -18,14 +18,13 @@ end
 
 ---Serializes a pin into an addon message payload
 ---@param pin table # the campfire pin
----@param msgType "CF2"|"CF3" # payload version
 ---@return string?
-local function Serialize(pin, msgType)
+local function Serialize(pin)
     local expires = pin.expires
     if not IsValidExpiry(expires) then return nil end
 
-    local fields = {
-        msgType,
+    return table.concat({
+        "CF3",
         pin.instanceID or "",
         math.floor(pin.x or 0),
         math.floor(pin.y or 0),
@@ -33,15 +32,10 @@ local function Serialize(pin, msgType)
         pin.approximateTime and 1 or 0,
         expires,
         pin.mapID or "",
-    }
-
-    if msgType == "CF3" then
-        fields[9] = pin.tier
-        fields[10] = table.concat(pin.objects or {}, ",")
-        fields[11] = pin.violetFlames and 1 or 0
-    end
-
-    return table.concat(fields, ":")
+        pin.tier,
+        table.concat(pin.objects or {}, ","),
+        pin.violetFlames and 1 or 0,
+    }, ":")
 end
 
 ---Deserializes and validates an incoming addon message payload
@@ -105,21 +99,14 @@ end
 
 ---Broadcasts a pin to guild and group channels
 ---@param pin table # the campfire pin
----@param isUpdate boolean?
-function addon.BroadcastPin(pin, isUpdate)
-    local cf3 = Serialize(pin, "CF3")
-    if not cf3 then return end
-    local cf2 = not isUpdate and Serialize(pin, "CF2")
+function addon.BroadcastPin(pin)
+    local text = Serialize(pin)
+    if not text then return end
 
-    -- CF2 is still sent for older clients; CF3 goes first so newer clients ignore the CF2 copy as already known
     local function Send(channel)
-        C_ChatInfo.SendAddonMessage(PREFIX, cf3, channel)
+        C_ChatInfo.SendAddonMessage(PREFIX, text, channel)
         addon.PrintDebug("Pin sent to |cff6eb2ea%s|r", channel)
-        addon.PrintDebug("  %s", cf3)
-        if cf2 then
-            C_ChatInfo.SendAddonMessage(PREFIX, cf2, channel)
-            addon.PrintDebug("  %s", cf2)
-        end
+        addon.PrintDebug("  %s", text)
     end
 
     if IsInGuild() then
