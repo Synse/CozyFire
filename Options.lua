@@ -53,10 +53,10 @@ local function AddCheckbox(label, get, set)
     return checkbox
 end
 
----Adds a pin size slider beside its checkbox, only enabled while checked
+---Adds a size slider next to a checkbox, only enabled while checked
 ---@param get fun(): number # reads the size
 ---@param set fun(value: number) # writes the size
----@param checkbox table # the checkbox from AddCheckbox that enables the slider
+---@param checkbox table # the checkbox from AddCheckbox that enables/disables the slider
 local function AddSizeSlider(get, set, checkbox)
     local slider = CreateFrame("Frame", nil, panel, "MinimalSliderWithSteppersTemplate")
     slider:SetPoint("LEFT", checkbox, "RIGHT", 8, 0)
