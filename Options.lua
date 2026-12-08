@@ -10,6 +10,7 @@ local panel = CreateFrame("Frame")
 local category = Settings.RegisterCanvasLayoutCategory(panel, addonName)
 Settings.RegisterAddOnCategory(category)
 
+---Opens the CozyFire settings panel
 function addon.OpenOptions()
     Settings.OpenToCategory(category:GetID())
 end
