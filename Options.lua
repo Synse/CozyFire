@@ -38,6 +38,10 @@ local function AddRow(label)
     return y
 end
 
+---Adds a labeled checkbox row
+---@param label string
+---@param get fun(): boolean # reads the setting
+---@param set fun(value: boolean) # writes the setting
 local function AddCheckbox(label, get, set)
     local checkbox = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
     checkbox:SetPoint("TOPLEFT", 260, AddRow(label))
