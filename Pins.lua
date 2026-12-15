@@ -40,6 +40,8 @@ local function ApplyPinAppearance(pin)
     pin.miniIcon:SetSize(miniSize, miniSize)
 end
 
+---Creates an icon frame for a map pin
+---@param size number
 local function CreateIcon(size)
     local icon = CreateFrame("Frame", nil, UIParent)
     icon:SetSize(size, size)
