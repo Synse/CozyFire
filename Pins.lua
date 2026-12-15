@@ -19,6 +19,8 @@ addon.pins = pins
 local active = {}
 local nextId = 1
 
+---Applies the texture, visibility, and size settings to a pin's icons
+---@param pin table # the campfire pin
 local function ApplyPinAppearance(pin)
     local texture = pin.violetFlames and PIN_TEXTURE_VIOLET_FLAMES or PIN_TEXTURE
     pin.worldIcon.texture:SetTexture(texture)
