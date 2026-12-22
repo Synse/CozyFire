@@ -220,7 +220,8 @@ local function RenderPinTooltip(pin)
     GameTooltip:Show()
 end
 
--- Show a map pin tooltip, refreshing every second
+---Shows a map pin tooltip, refreshing every second
+---@param self table # the pin's world map icon
 local function ShowPinTooltip(self)
     local pin = self.pin
     if not pin then return end
