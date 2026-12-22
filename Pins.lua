@@ -178,7 +178,8 @@ function pins.FormatRemainingTime(pin)
     return pin.approximateTime and "Less than " .. remainingTime or remainingTime
 end
 
--- Render the tooltip for a map pin
+---Renders the tooltip for a map pin
+---@param pin table # the campfire pin
 local function RenderPinTooltip(pin)
     local objects = pin.objects
     GameTooltip:ClearLines()
