@@ -300,10 +300,11 @@ function pins:ApplyAppearance()
     end
 end
 
--- Add a campfire pin at world coordinates. `approximateLocation` is true for manual marks and false when the
--- player gains the "Welcoming Campfire" buff. `approximateTime` is false when the player places the campfire,
--- and true otherwise.
--- Returns action ("created"/"replaced"/"exists") for local pins, plus the pin when created or replaced
+---Adds a campfire pin, or merges the data into a nearby existing pin
+---@param data table # pin data; approximateLocation is true for manual marks, approximateTime is false only when the player placed the campfire
+---@param source "local"|"shared"
+---@return "created"|"replaced"|"exists"|nil action # local pins only
+---@return table? pin # the new pin when created or replaced
 local function AddPin(data, source)
     if not data.instanceID or not data.x or not data.y then return end
 
