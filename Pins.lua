@@ -51,7 +51,12 @@ local function CreateIcon(size)
     return icon
 end
 
--- Return a pin within DEDUP_RANGE of a location, if any
+---Returns the nearest pin, in the same zone, within DEDUP_RANGE
+---@param instanceID number
+---@param x number
+---@param y number
+---@return number? id
+---@return table? pin
 local function FindNearby(instanceID, x, y)
     for id, pin in pairs(active) do
         if pin.instanceID == instanceID then
