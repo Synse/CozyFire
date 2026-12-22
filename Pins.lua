@@ -251,7 +251,8 @@ local function ShowPinTooltip(self)
     self.ticker = ticker
 end
 
--- Hide a map pin tooltip
+---Hides a map pin tooltip and stops its refresh
+---@param self table # the pin's world map icon
 local function HidePinTooltip(self)
     if self.ticker then
         self.ticker:Cancel()
