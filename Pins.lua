@@ -454,7 +454,7 @@ C_Timer.NewTicker(SWEEP_INTERVAL, function()
     end
 end)
 
--- Persists pins to saved variables
+---Saves pins to saved variables
 function pins:Save()
     CozyFireDB = CozyFireDB or {}
     local saved = {}
